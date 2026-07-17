@@ -115,6 +115,38 @@
 
   label.field-label { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; display: block; }
 
+  .produtos { margin-bottom: 16px; }
+  .produto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .produto-nome { font-size: 15px; font-weight: 600; }
+  .produto-nome .sub-nome { display: block; font-size: 12px; font-weight: 400; color: var(--text-dim); margin-top: 2px; }
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .step-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid #4a3f30;
+    background: #1a1410;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; margin: 0;
+    line-height: 1;
+    user-select: none;
+  }
+  .step-btn:active { background: var(--accent); color: #1a1410; }
+  .step-btn.plus { background: var(--accent); color: #1a1410; border-color: var(--accent); }
+  .step-btn.plus:active { background: var(--accent-dark); }
+  .step-qtd { min-width: 32px; text-align: center; font-size: 19px; font-weight: 700; }
+  .produto-row.tem-qtd { border: 1px solid var(--accent); }
+
   .toast {
     position: fixed;
     bottom: 20px; left: 20px; right: 20px;
@@ -168,6 +200,25 @@
   <h1>Nova venda</h1>
   <div class="sub">Toque pra gravar, converse normal com o cliente, e feche tirando a foto da placa.</div>
 
+  <div class="produtos">
+    <div class="produto-row" id="row-italiano">
+      <div class="produto-nome">🍞 Pão Italiano</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="alterarQtd('italiano', -1)">−</button>
+        <span class="step-qtd" id="qtd-italiano">0</span>
+        <button class="step-btn plus" onclick="alterarQtd('italiano', 1)">+</button>
+      </div>
+    </div>
+    <div class="produto-row" id="row-integral">
+      <div class="produto-nome">🌾 Pão Integral</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="alterarQtd('integral', -1)">−</button>
+        <span class="step-qtd" id="qtd-integral">0</span>
+        <button class="step-btn plus" onclick="alterarQtd('integral', 1)">+</button>
+      </div>
+    </div>
+  </div>
+
   <div class="rec-toggle" onclick="toggleGravacao()">
     <div class="rec-dot" id="rec-dot">🎙️</div>
     <div class="rec-timer" id="rec-timer">00:00</div>
@@ -205,6 +256,7 @@
   let recStart = null;
   let recTimerInterval = null;
   let mediaStream = null;
+  let quantidades = { italiano: 0, integral: 0 };
 
   function showToast(msg, isError) {
     const t = document.getElementById('toast');
@@ -260,6 +312,14 @@
     const salvo = localStorage.getItem('vendi_vendedor');
     if (salvo) entrarComo(salvo);
   })();
+
+  // ===== PRODUTOS =====
+  function alterarQtd(tipo, delta) {
+    quantidades[tipo] = Math.max(0, quantidades[tipo] + delta);
+    document.getElementById('qtd-' + tipo).textContent = quantidades[tipo];
+    document.getElementById('row-' + tipo).classList.toggle('tem-qtd', quantidades[tipo] > 0);
+    atualizarBotaoEnviar();
+  }
 
   // ===== GRAVAÇÃO =====
   async function toggleGravacao() {
@@ -328,7 +388,8 @@
 
   function atualizarBotaoEnviar() {
     const numero = document.getElementById('cliente-whatsapp').value.trim();
-    const pronto = fotoBlob && numero.length >= 8;
+    const temProduto = (quantidades.italiano + quantidades.integral) > 0;
+    const pronto = fotoBlob && numero.length >= 8 && temProduto;
     document.getElementById('btn-enviar').disabled = !pronto;
   }
   document.getElementById('cliente-whatsapp').addEventListener('input', atualizarBotaoEnviar);
@@ -345,8 +406,9 @@
 
   async function enviarVenda() {
     const numero = document.getElementById('cliente-whatsapp').value.trim();
-    if (!fotoBlob || numero.length < 8) {
-      showToast('Falta a foto da placa ou o WhatsApp do cliente', true);
+    const temProduto = (quantidades.italiano + quantidades.integral) > 0;
+    if (!fotoBlob || numero.length < 8 || !temProduto) {
+      showToast('Falta produto, foto da placa ou WhatsApp do cliente', true);
       return;
     }
 
@@ -358,6 +420,8 @@
       const payload = {
         vendedor: vendedor,
         cliente_whatsapp_digitado: numero,
+        pao_italiano_qtd: quantidades.italiano,
+        pao_integral_qtd: quantidades.integral,
         foto_base64: await blobToBase64(fotoBlob),
         foto_mime: fotoBlob.type || 'image/jpeg',
         audio_base64: audioBlob ? await blobToBase64(audioBlob) : null,
@@ -389,6 +453,11 @@
     fotoBlob = null;
     audioChunks = [];
     gravando = false;
+    quantidades = { italiano: 0, integral: 0 };
+    document.getElementById('qtd-italiano').textContent = '0';
+    document.getElementById('qtd-integral').textContent = '0';
+    document.getElementById('row-italiano').classList.remove('tem-qtd');
+    document.getElementById('row-integral').classList.remove('tem-qtd');
     clearInterval(recTimerInterval);
     document.getElementById('rec-timer').textContent = '00:00';
     document.getElementById('rec-status').textContent = 'Toque pra começar a gravar';
