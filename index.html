@@ -200,25 +200,6 @@
   <h1>Nova venda</h1>
   <div class="sub">Toque pra gravar, converse normal com o cliente, e feche tirando a foto da placa.</div>
 
-  <div class="produtos">
-    <div class="produto-row" id="row-italiano">
-      <div class="produto-nome">🍞 Pão Italiano</div>
-      <div class="stepper">
-        <button class="step-btn" onclick="alterarQtd('italiano', -1)">−</button>
-        <span class="step-qtd" id="qtd-italiano">0</span>
-        <button class="step-btn plus" onclick="alterarQtd('italiano', 1)">+</button>
-      </div>
-    </div>
-    <div class="produto-row" id="row-integral">
-      <div class="produto-nome">🌾 Pão Integral</div>
-      <div class="stepper">
-        <button class="step-btn" onclick="alterarQtd('integral', -1)">−</button>
-        <span class="step-qtd" id="qtd-integral">0</span>
-        <button class="step-btn plus" onclick="alterarQtd('integral', 1)">+</button>
-      </div>
-    </div>
-  </div>
-
   <div class="rec-toggle" onclick="toggleGravacao()">
     <div class="rec-dot" id="rec-dot">🎙️</div>
     <div class="rec-timer" id="rec-timer">00:00</div>
@@ -235,6 +216,26 @@
     </div>
     <input type="file" id="foto-input" accept="image/*" capture="environment" style="display:none" onchange="fotoSelecionada(event)">
     <div class="hint">Tirar a foto encerra a gravação automaticamente.</div>
+  </div>
+
+  <div class="produtos" style="margin-top:20px;">
+    <label class="field-label">Produtos</label>
+    <div class="produto-row" id="row-italiano">
+      <div class="produto-nome">🍞 Pão Italiano</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="alterarQtd('italiano', -1)">−</button>
+        <span class="step-qtd" id="qtd-italiano">0</span>
+        <button class="step-btn plus" onclick="alterarQtd('italiano', 1)">+</button>
+      </div>
+    </div>
+    <div class="produto-row" id="row-integral">
+      <div class="produto-nome">🌾 Pão Integral</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="alterarQtd('integral', -1)">−</button>
+        <span class="step-qtd" id="qtd-integral">0</span>
+        <button class="step-btn plus" onclick="alterarQtd('integral', 1)">+</button>
+      </div>
+    </div>
   </div>
 
   <button class="btn-primary" id="btn-enviar" onclick="enviarVenda()" disabled style="margin-top:16px;">Registrar venda</button>
