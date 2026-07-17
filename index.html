@@ -232,19 +232,34 @@
 
     const key = nome.toLowerCase();
     if (VENDEDORES_MVP[key] && VENDEDORES_MVP[key] === pin) {
-      vendedor = nome;
-      document.getElementById('vendedor-nome').textContent = nome;
-      showScreen('screen-venda');
+      entrarComo(nome);
     } else {
       showToast('Nome ou PIN inválido', true);
     }
   }
 
+  function entrarComo(nome) {
+    vendedor = nome;
+    localStorage.setItem('vendi_vendedor', nome);
+    document.getElementById('vendedor-nome').textContent = nome;
+    showScreen('screen-venda');
+  }
+
   function sair() {
     vendedor = null;
+    localStorage.removeItem('vendi_vendedor');
     resetVenda();
+    document.getElementById('login-nome').value = '';
+    document.getElementById('login-pin').value = '';
     showScreen('screen-login');
   }
+
+  // ===== AUTO-LOGIN =====
+  // Se já tem vendedor salvo neste aparelho, pula a tela de login direto.
+  (function tentarAutoLogin() {
+    const salvo = localStorage.getItem('vendi_vendedor');
+    if (salvo) entrarComo(salvo);
+  })();
 
   // ===== GRAVAÇÃO =====
   async function toggleGravacao() {
