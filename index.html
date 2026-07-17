@@ -79,13 +79,18 @@
     margin-bottom: 16px;
     text-align: center;
   }
+  .rec-toggle { cursor: pointer; user-select: none; transition: background 0.15s; }
+  .rec-toggle:active { background: #35291c; }
+
   .rec-dot {
-    width: 64px; height: 64px;
+    width: 76px; height: 76px;
     border-radius: 50%;
     background: var(--danger);
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
+    font-size: 32px;
+    transition: transform 0.1s;
   }
+  .rec-toggle:active .rec-dot { transform: scale(0.94); }
   .rec-dot.recording { animation: pulse 1.2s infinite; }
   @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(192,57,43,0.6); }
@@ -163,12 +168,11 @@
   <h1>Nova venda</h1>
   <div class="sub">Toque pra gravar, converse normal com o cliente, e feche tirando a foto da placa.</div>
 
-  <div class="rec-toggle">
+  <div class="rec-toggle" onclick="toggleGravacao()">
     <div class="rec-dot" id="rec-dot">🎙️</div>
     <div class="rec-timer" id="rec-timer">00:00</div>
     <div class="rec-status" id="rec-status">Toque pra começar a gravar</div>
   </div>
-  <button class="btn-secondary" id="btn-rec" onclick="toggleGravacao()">Iniciar gravação</button>
 
   <div style="margin-top:20px;">
     <label class="field-label">WhatsApp do cliente</label>
@@ -261,9 +265,7 @@
       gravando = true;
       recStart = Date.now();
       document.getElementById('rec-dot').classList.add('recording');
-      document.getElementById('rec-status').textContent = 'Gravando...';
-      document.getElementById('btn-rec').textContent = 'Parar gravação';
-      document.getElementById('btn-rec').classList.add('btn-danger');
+      document.getElementById('rec-status').textContent = 'Gravando... toque pra parar';
       recTimerInterval = setInterval(updateTimer, 500);
     } else {
       pararGravacao();
@@ -279,9 +281,7 @@
     gravando = false;
     clearInterval(recTimerInterval);
     document.getElementById('rec-dot').classList.remove('recording');
-    document.getElementById('rec-status').textContent = 'Gravação encerrada';
-    document.getElementById('btn-rec').textContent = 'Gravar de novo';
-    document.getElementById('btn-rec').classList.remove('btn-danger');
+    document.getElementById('rec-status').textContent = 'Gravação encerrada. Toque pra gravar de novo';
     atualizarBotaoEnviar();
   }
 
@@ -378,8 +378,6 @@
     document.getElementById('rec-timer').textContent = '00:00';
     document.getElementById('rec-status').textContent = 'Toque pra começar a gravar';
     document.getElementById('rec-dot').classList.remove('recording');
-    document.getElementById('btn-rec').textContent = 'Iniciar gravação';
-    document.getElementById('btn-rec').classList.remove('btn-danger');
     document.getElementById('cliente-whatsapp').value = '';
     const box = document.getElementById('foto-box');
     box.classList.remove('has-photo');
